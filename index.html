@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Tim Manajemen - Aturan & Pembagian Hasil</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, 'Roboto', sans-serif;
+            background: linear-gradient(145deg, #f8fafc 0%, #eef2f5 100%);
+            color: #0a2b3e;
+            padding: 2rem 1.5rem;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* header */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+            background: linear-gradient(135deg, #1e4b6e, #0f2c3f);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .header p {
+            color: #2c5a74;
+            font-weight: 500;
+            margin-top: 0.5rem;
+            font-size: 1rem;
+        }
+
+        /* baris tombol pertama - menggunakan grid fleksibel */
+        .tombol-baris {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.85rem;
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(2px);
+            padding: 1.25rem 1rem;
+            border-radius: 60px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        .role-btn {
+            background: white;
+            border: none;
+            padding: 0.7rem 1.6rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            color: #1e4b6e;
+            border: 1px solid #cbdde6;
+            font-family: inherit;
+        }
+
+        .role-btn:hover {
+            transform: translateY(-2px);
+            background: #eef3fc;
+            border-color: #8bb3c9;
+            box-shadow: 0 10px 18px -8px rgba(0,0,0,0.15);
+        }
+
+        .role-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* area konten dinamis */
+        .info-panel {
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            margin-top: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .hidden-text {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.45s cubic-bezier(0.2, 0.9, 0.4, 1.1), opacity 0.3s ease, padding 0.2s;
+            background: #fefefe;
+            border-radius: 1.5rem;
+            padding: 0 1.5rem;
+        }
+
+        .hidden-text.show {
+            max-height: 1800px;   /* cukup tinggi untuk semua info */
+            opacity: 1;
+            padding: 1.8rem 1.8rem 2rem 1.8rem;
+            border-top: 1px solid #e2edf2;
+        }
+
+        /* card style untuk tampilan teks */
+        .role-detail {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .section-card {
+            background: #f9fdfe;
+            border-left: 6px solid;
+            border-radius: 1.2rem;
+            padding: 1rem 1.4rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+            transition: 0.1s;
+        }
+
+        .section-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #164456;
+        }
+
+        .section-card p, .section-card ul {
+            color: #2c4e66;
+            margin-left: 0.5rem;
+        }
+
+        .section-card ul {
+            padding-left: 1.2rem;
+            margin-top: 0.3rem;
+        }
+
+        .section-card li {
+            margin: 0.45rem 0;
+        }
+
+        .badge-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .badge {
+            background: #e3f0f5;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #105d7c;
+        }
+
+        hr {
+            margin: 0.8rem 0;
+            border: none;
+            height: 1px;
+            background: linear-gradient(to right, #cde0e8, transparent);
+        }
+
+        .highlight {
+            background: #fff3e0;
+            border-left-color: #f4b942;
+        }
+
+        .footer-note {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #5c7f91;
+            border-top: 1px solid #cfe1e9;
+            padding-top: 1.5rem;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+            }
+            .tombol-baris {
+                border-radius: 2rem;
+                padding: 1rem;
+                gap: 0.6rem;
+            }
+            .role-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.85rem;
+            }
+            .hidden-text.show {
+                padding: 1rem;
+            }
+            .section-card {
+                padding: 0.8rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📋 Sistem Tim & Aturan Kerja</h1>
+        <p>Klik tombol peran di bawah untuk melihat aturan, pembagian hasil, dan detail tugas</p>
+    </div>
+
+    <!-- BARIS PERTAMA: semua tombol peran / tim -->
+    <div class="tombol-baris" id="buttonBar">
+        <button class="role-btn" data-role="kurir">🚚 Kurir</button>
+        <button class="role-btn" data-role="hostlive">🎙️ Host Live</button>
+        <button class="role-btn" data-role="affiliate">📢 Affiliate</button>
+        <button class="role-btn" data-role="kontenkreator">🎬 Konten Kreator</button>
+        <button class="role-btn" data-role="thrift">👕 Thrift</button>
+        <button class="role-btn" data-role="reseller">🛍️ Reseller & Seller</button>
+        <button class="role-btn" data-role="repaint">🎨 Repaint</button>
+        <button class="role-btn" data-role="keuangan">💰 Sistem Keuangan</button>
+        <button class="role-btn" data-role="tempat">🏠 Aturan Tempat & Studio</button>
+        <button class="role-btn" data-role="timaffiliate">🎯 Affiliate Khusus</button>
+        <button class="role-btn" data-role="kesimpulan">🔑 Kesimpulan Umum</button>
+    </div>
+
+    <!-- area dinamis: teks yang awalnya tersembunyi akan muncul di bawah tombol -->
+    <div class="info-panel" id="infoPanel">
+        <div id="dynamicContent" class="hidden-text">
+            <!-- konten akan dimasukkan via js, awalnya tersembunyi -->
+            <div class="role-detail" id="detailRenderArea"></div>
+        </div>
+    </div>
+    <div class="footer-note">
+        ✅ Aturan berdasarkan struktur tim & perjanjian bersama | Klik tombol untuk informasi mendetail
+    </div>
+</div>
+
+<script>
+    // ---- DATA ATURAN, PERAN, DAN INFORMASI LENGKAP ----
+    // sesuai dengan deskripsi struktur, aturan pembagian, affiliate, kurir, dll.
+
+    const dataPeran = {
+        kurir: {
+            title: "🚚 SISTEM KURIR",
+            aturan: "→ Hasil tidak dibagi\n→ Menggunakan sistem grup: jika kurir 1 padat, dialihkan ke kurir lain. Jika tidak bisa, dilempar ke kurir berikutnya.\n→ Tugas: mengantar & mengelola logistik barang.",
+            anggota: "Opi, Arul, Fatur, Santos",
+            catatanTambahan: "📌 Alasan: Menghindari kekacauan keuangan & konflik (hasil tidak dibagi)."
+        },
+        hostlive: {
+            title: "🎙️ HOST LIVE",
+            aturan: "→ Hasil milik sendiri\n→ Jika lebih dari 1 orang yang menjadi host live dalam satu sesi/kerja sama: hasil dibagi 50%.\n→ Supaya yang kerja tidak merasa dirugikan.",
+            anggota: "Opi, Arul, Santos",
+            catatanTambahan: "Prinsip: Setiap host live berhak atas pendapatan pribadi, kecuali kolaborasi multiple host → bagi rata 50-50."
+        },
+        affiliate: {
+            title: "📢 SISTEM AFFILIATE",
+            aturan: "→ Hasil dibagi (khusus yang terlibat affiliate)\n→ Tidak efektif jika 1 akun untuk 7 orang, komisi awal kecil.\n→ Solusi: 1 akun maksimal 3 orang. Ke depan bisa buat akun masing-masing. Fokus di TikTok.",
+            anggota: "Dijalankan oleh: Ayla, Caca, Fikra (dari Struktur Affiliate)\n📌 Anggota tim affiliate: Ayla (Review & keuangan), Caca (Review & menentukan produk), Fikra (Support all role).",
+            catatanTambahan: "Kesimpulan affiliate: terlalu rumit jika banyak orang, komisi kecil. Maksimal 3 orang per akun."
+        },
+        kontenkreator: {
+            title: "🎬 KONTEN KREATOR",
+            aturan: "→ Belum ditentukan (aturan pembagian masih dalam diskusi tim).\n→ Anggota: Ayla, Caca, Opi, Arul, Fikra (dari struktur anggota tertera).\n→ Tugas: membuat review, konten kreatif, dan support video.",
+            anggota: "Ayla, Caca, Opi, Arul, Fikra, serta beberapa anggota lain yang terlibat.",
+            catatanTambahan: "📌 Evaluasi bulanan untuk menentukan sistem bagi hasil yang adil nantinya."
+        },
+        thrift: {
+            title: "👕 THRIFT",
+            aturan: "→ Hasil tidak dibagi (dikerjakan sendiri).\n→ Fokus pada penjualan barang thrift, kurasi produk, dan keputusan pribadi.",
+            anggota: "Fikra (thrift tertera dalam struktur)",
+            catatanTambahan: "Dikerjakan sendiri tanpa pembagian hasil, sesuai prinsip tim."
+        },
+        reseller: {
+            title: "🛍️ RESELLER & SELLER",
+            aturan: "→ Hasil sendiri.\n→ Jika lebih dari 1 orang yang terlibat dalam 1 transaksi/proyek reseller: hasil dibagi 50%.\n→ Berdasarkan kesepakatan bersama.",
+            anggota: "Caca (Reseller), dan anggota lain jika kolaborasi",
+            catatanTambahan: "Pembagian disesuaikan per kesepakatan, wajib dicatat dalam pembukuan."
+        },
+        repaint: {
+            title: "🎨 REPAINT",
+            aturan: "→ Hasil dibagi 50% (saling membantu & hasil dibagi adil).\n→ Dikerjakan bersama anggota repaint : Fatur, Santos? (struktur menyebut Fatur & Santos untuk repaint).",
+            anggota: "Fatur, Santos, dan siapapun yang berkontribusi dalam proyek repaint.",
+            catatanTambahan: "Prinsip kerja tim di repaint, pembagian 50% untuk setiap proyek yang dikerjakan bersama."
+        },
+        keuangan: {
+            title: "💰 SISTEM KEUANGAN & KAS",
+            aturan: "→ Wajib kas minimal Rp5.000/hari (jika ada pemasukan).\n→ Semua pemasukan & pengeluaran wajib dicatat.\n→ Uang kerja bersama disimpan di 1 akun Dana.\n→ Pembagian dilakukan setiap 1 bulan sekali.\n→ Kas dipegang oleh pihak terpercaya.",
+            perhitunganKas: "📊 Perhitungan Kas: 5.000 × 30 hari = 150.000/orang. 150.000 × 7 orang = Rp1.050.000/bulan.",
+            catatanTambahan: "Semua anggota wajib disiplin mencatat dan menyetor kas harian jika ada pemasukan. Transparansi mutlak."
+        },
+        tempat: {
+            title: "🏠 ATURAN PEMAKAIAN TEMPAT & STUDIO",
+            aturan: "• Karena menggunakan rumah Ayla: wajib izin keluar-masuk.\n• Dibuat grup dengan orang tua Ayla.\n• Jika rumah kosong → wajib kirim bukti (foto/video).\n• Menjaga kepercayaan pemilik rumah.\n• Jam operasional fleksibel (menyesuaikan kondisi).\n\n🎥 ATURAN DI DALAM STUDIO:\n• Wajib menjaga kebersihan & kerapihan.\n• Sampah harus dibuang sebelum keluar.\n• Kerusakan fasilitas ditanggung pribadi.\n• Ruangan harus bersih sebelum ditinggalkan.\n• Barang selesai review → masuk gudang.",
+            anggota: "Seluruh tim wajib mematuhi, tanggung jawab bersama.",
+            catatanTambahan: "Evaluasi bulanan juga mencakup kepatuhan aturan tempat."
+        },
+        timaffiliate: {
+            title: "🎯 SISTEM AFFILIATE (DETAIL TIM)",
+            aturan: "Dijalankan oleh: Ayla, Caca, Fikra.\n🧩 Pembagian Tugas:\n- Ayla → Review barang & keuangan\n- Caca → Review & menentukan produk\n- Fikra → Support semua bagian (all role)\n\n📌 Kesimpulan: Tidak efektif jika 1 akun untuk 7 orang. Komisi awal kecil, terlalu rumit. Maksimal 3 orang per akun. Fokus di TikTok.",
+            anggota: "Affiliate core: Ayla, Caca, Fikra.",
+            catatanTambahan: "Ke depan bisa buat akun masing-masing untuk efisiensi."
+        },
+        kesimpulan: {
+            title: "🔑 KESIMPULAN UMUM & PERJANJIAN TIM",
+            aturan: "✅ Sistem kerja sudah terbagi jelas.\n✅ Affiliate difokuskan ke 3 orang agar maksimal.\n✅ Aturan keuangan & tempat sudah tertata.\n✅ Kerja tim harus disiplin & saling percaya.\n\n📅 Evaluasi dilakukan setiap tanggal 1 (bulanan).\n🤝 Perjanjian Tim:\n• Tidak boleh keluar membawa akun.\n• Pembagian wajib sesuai aturan.\n• Masalah diselesaikan bersama.\n\n📌 Aturan tambahan: Kurir pakai sistem grup, host live hasil sendiri/kecuali lebih 1 orang bagi 50%, repaint bagi 50%, reseller/seller bagi 50% jika lebih dari satu orang.",
+            catatanTambahan: "Semua anggota terdaftar: Ayla, Caca, Opi, Arul, Fatur, Santos, Fikra. Struktur lengkap dengan peran masing-masing telah disepakati."
+        }
+    };
+
+    // data tambahan untuk menampilkan anggota & informasi yang lebih kaya, termasuk struktur "👥 Anggota" dari prompt
+    function getStrukturAnggota() {
+        return `👥 **Anggota Tim & Peran**  
+• Ayla : Affiliate, Konten Kreator, Reseller  
+• Caca : Affiliate, Konten Kreator, Reseller, Seller  
+• Opi : Kurir, Host Live, Konten Kreator  
+• Arul : Kurir, Host Live, Konten Kreator  
+• Fatur : Kurir, Repaint  
+• Santos : Kurir, Host Live  
+• Fikra : Konten Kreator, Affiliate, Thrift, Repaint (support all role)`;
+    }
+
+    // fungsi untuk merender konten berdasarkan role
+    function renderRoleContent(roleKey) {
+        const role = dataPeran[roleKey];
+        if (!role) return "<p>Informasi belum tersedia.</p>";
+
+        let aturanFormatted = role.aturan.replace(/\n/g, '<br>');
+        let tambahan = role.catatanTambahan ? `<div class="section-card" style="border-left-color: #6c9eb3;"><h3>📌 Informasi Tambahan</h3><p>${role.catatanTambahan.replace(/\n/g, '<br>')}</p></div>` : '';
+
+        let anggotaHtml = '';
+        if (role.anggota) {
+            anggotaHtml = `<div class="section-card" style="border-left-color: #3f8da7;"><h3>👥 Anggota yang Terlibat</h3><p>${role.anggota}</p></div>`;
+        }
+
+        let perhitunganExtra = '';
+        if (roleKey === 'keuangan' && role.perhitunganKas) {
+            perhitunganExtra = `<div class="section-card highlight"><h3>📐 Simulasi Kas Bulanan</h3><p>${role.perhitunganKas.replace(/\n/g, '<br>')}</p></div>`;
+        }
+
+        // tambahan khusus untuk affiliate tampilkan kisi-kisi tugas
+        let specialNote = '';
+        if (roleKey === 'affiliate' || roleKey === 'timaffiliate') {
+            specialNote = `<div class="section-card" style="border-left-color: #e5983e;"><h3>🧠 Alasan Aturan Affiliate</h3><p>Terlalu banyak orang → komisi kecil & tidak efektif. Fokus ke 3 orang (Ayla, Caca, Fikra) dan aturan maksimal 1 akun 3 orang.</p></div>`;
+        }
+        if (roleKey === 'kurir') {
+            specialNote = `<div class="section-card" style="border-left-color: #2c7a5e;"><h3>🚦 Alasan Kurir</h3><p>Menghindari kekacauan keuangan & konflik, karena sifat operasional kurir lebih baik tidak dibagi hasil, diganti sistem grup yang fleksibel.</p></div>`;
+        }
+        if (roleKey === 'hostlive') {
+            specialNote = `<div class="section-card" style="border-left-color: #db7b2c;"><h3>🎤 Alasan Host Live</h3><p>Supaya yang kerja tidak merasa dirugikan; hasil pribadi, kecuali kerjasama multiple host dibagi 50% adil.</p></div>`;
+        }
+        if (roleKey === 'reseller') {
+            specialNote = `<div class="section-card"><h3>🤝 Aturan Tambahan Seller</h3><p>Kesepakatan bersama & jika lebih dari 1 orang bagi 50% (seperti sistem pembagian reseller).</p></div>`;
+        }
+        if (roleKey === 'kesimpulan') {
+            specialNote = `<div class="section-card highlight"><h3>⭐ Perjanjian & Komitmen</h3><p>Tidak boleh keluar membawa akun milik bersama. Setiap masalah diselesaikan musyawarah. Evaluasi tiap tanggal 1.</p></div>`;
+        }
+
+        // tambahan struktur anggota secara global agar user mengerti posisi masing-masing jika diperlukan
+        let globalMemberStructure = '';
+        if (roleKey === 'kesimpulan' || roleKey === 'tempat' || roleKey === 'keuangan') {
+            globalMemberStructure = `<div class="section-card"><h3>👥 Struktur Tim Lengkap</h3><p>${getStrukturAnggota().replace(/\n/g, '<br>')}</p></div>`;
+        }
+
+        return `
+            <div class="role-detail">
+                <div class="section-card" style="border-left-color: #1976a5;">
+                    <h3>${role.title}</h3>
+                    <div><strong>📜 Aturan & Pembagian Hasil:</strong><br> ${aturanFormatted}</div>
+                </div>
+                ${anggotaHtml}
+                ${perhitunganExtra}
+                ${specialNote}
+                ${tambahan}
+                ${globalMemberStructure}
+                <div class="section-card" style="background:#f5f9fc; border-left-color:#b0cfdf;">
+                    <h3>📌 Acuan Tim</h3>
+                    <p>Berdasarkan rapat pembagian tugas & kesepakatan bersama seluruh anggota (Ayla, Caca, Opi, Arul, Fatur, Santos, Fikra). Sistem transparan & bertanggung jawab.</p>
+                </div>
+            </div>
+        `;
+    }
+
+    // elemen utama
+    const detailArea = document.getElementById('detailRenderArea');
+    const hiddenDiv = document.getElementById('dynamicContent');
+
+    // state untuk menyimpan role yang aktif (bisa di-toggle: jika klik role sama, sembunyikan? 
+    // sesuai permintaan "Saat tombol diklik, akan muncul text di bawahnya" dan "text awalnya tersembunyi"
+    // tidak ada aturan toggle close, tapi akan muncul konten baru setiap klik, dan tetap terlihat (show)
+    // jika role yang sama diklik lagi, konten tetap muncul (tidak ditutup, bisajika pengguna ingin tetap info)
+    // Namun UX: Lebih baik jika klik role lain ganti isi, dan jika role sama tetap tampil isi (tidak double hide)
+    // Kita buat agar selalu menampilkan data, dan jika sebelumnya tersembunyi maka show, jika sudah show ganti konten.
+    let currentRole = null;
+
+    function showContent(roleKey) {
+        const newHtml = renderRoleContent(roleKey);
+        detailArea.innerHTML = newHtml;
+        // jika hiddenDiv belum memiliki class 'show', tambahkan
+        if (!hiddenDiv.classList.contains('show')) {
+            hiddenDiv.classList.add('show');
+        } else {
+            // sedikit animasi ulang jika perlu: force reflow biar dinamis
+            hiddenDiv.style.maxHeight = 'none';
+            // tetap width
+        }
+        currentRole = roleKey;
+        // scroll halus ke panel informasi (opsi UX)
+        document.getElementById('infoPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // event delegation untuk semua tombol
+    const buttonContainer = document.getElementById('buttonBar');
+    buttonContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('.role-btn');
+        if (!btn) return;
+        const role = btn.getAttribute('data-role');
+        if (role) {
+            showContent(role);
+        }
+    });
+
+    // Optional: Tampilkan default pertama kali? agar pengguna langsung lihat contoh, namun tidak masalah karena teks awalnya tersembunyi,
+    // lebih baik biarkan semua tersembunyi sampai user klik tombol. sesuai permintaan "text awalnya tersembunyi"
+    // Saat load tidak ada teks yang terbuka. Tapi bisa tambahkan panduan ringan di dalam hidden? tidak perlu.
+    // Untuk memudahkan user, kita bisa membuat hidden area dan jika pertama kali klik akan muncul. 
+    // Biarkan seperti itu.
+    // Tambahkan state: jika belum ada role di klik, hidden tidak muncul. OK.
+
+    // Untuk memenuhi ekspektasi: tombol pertama kali klik akan muncul teks di bawahnya, cocok.
+    // dan teks awal tersembunyi (class tanpa show). Sudah benar.
+    // Kita akan beri sedikit sentuhan: jika pengguna pertama kali membuka dan belum klik, ada pesan lembut di info panel? 
+    // Tapi karena hidden-text tidak memiliki padding, tidak akan mengganggu, lebih baik area kosong. Tapi agar rapi, kita beri pesan kecil.
+    // Tidak mengganggu aturan "teks awalnya tersembunyi" karena kita tidak tampilkan konten besar, tapi bisa beri instruksi tersembunyi? nanti muncul saat klik.
+    // Tapi supaya elegan, kita isi dengan placeholder kosong di detailRenderArea (tidak tampil karena hidden)
+    detailArea.innerHTML = '<div style="padding:1rem; text-align:center; color:#7b9bb0;">✨ Klik salah satu tombol di atas untuk menampilkan aturan & informasi peran ✨</div>';
+    // pastikan hiddenDiv belum show
+    hiddenDiv.classList.remove('show');
+</script>
+</body>
+</html>
